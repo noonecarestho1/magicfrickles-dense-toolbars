@@ -1,34 +1,40 @@
 import { useEffect, useRef, useState } from "react";
-import { resetDemo, useUiStore } from "../state/store";
+import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent } from "react";
+import { sampleDocument } from "../data/sampleDocument";
+import { getEditor } from "../editor/editorRef";
+import { resetDemo, useCurrentLayout, useUiStore } from "../state/store";
+import { TOOLS } from "../tools/catalog";
+import { runTool } from "../tools/runTool";
 import { CATEGORIES } from "../tools/types";
-import type { ToolCategory } from "../tools/types";
+import type { Tool, ToolCategory } from "../tools/types";
+import { ToolRow } from "./ToolRow";
 
-type OpenMenu = "file" | "help" | null;
+type OpenMenu = "file" | "help" | ToolCategory | null;
 
 /**
  * Tab names under the title bar. There is no ribbon behind them:
- * a category tab opens the All Tools panel filtered to that category.
+ * each tab opens a menu right under its name with every tool of that category.
+ * The tools come from the catalog and run through runTool, so a use from here
+ * counts toward the adaptive zone like a use from anywhere else.
  */
 export function TabRow() {
-  const allToolsOpen = useUiStore((state) => state.allToolsOpen);
-  const allToolsCategory = useUiStore((state) => state.allToolsCategory);
   const [menu, setMenu] = useState<OpenMenu>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const rowRef = useRef<HTMLElement>(null);
+  const layout = useCurrentLayout();
 
-  // With All Tools closed, Home is the resting active tab, as in the Figma prototype.
-  const activeTab: ToolCategory = allToolsOpen && allToolsCategory ? allToolsCategory : "Home";
-
-  // File and Help popovers close on a click outside and on Escape.
+  // Menus close on a click outside and on Escape.
   useEffect(() => {
     if (!menu) return;
-    function onMouseDown(event: MouseEvent) {
-      if (!(event.target as Element).closest?.(".tab-wrap")) setMenu(null);
+    function onMouseDown(event: globalThis.MouseEvent) {
+      // The right click menu of a tool row is drawn outside the tab row.
+      if (!(event.target as Element).closest?.(".tab-wrap, .tool-menu")) setMenu(null);
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        const opener = rowRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]');
         setMenu(null);
-        rowRef.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus();
+        opener?.focus();
       }
     }
     document.addEventListener("mousedown", onMouseDown);
@@ -41,15 +47,54 @@ export function TabRow() {
 
   function toggleMenu(name: Exclude<OpenMenu, null>) {
     setConfirmReset(false);
+    useUiStore.getState().closeAllTools();
     setMenu(menu === name ? null : name);
   }
 
-  function onCategoryTab(category: ToolCategory) {
-    const ui = useUiStore.getState();
+  function runFromMenu(event: MouseEvent<HTMLButtonElement>, tool: Tool) {
+    // Close first, then run, so a tool with options opens its menu where the row was.
+    const rect = event.currentTarget.getBoundingClientRect();
     setMenu(null);
-    // A second click on the open tab closes the panel again.
-    if (ui.allToolsOpen && ui.allToolsCategory === category) ui.closeAllTools();
-    else ui.openAllTools(category);
+    runTool(tool.id, { source: "all-tools", anchor: { x: rect.left, y: rect.top } });
+  }
+
+  // Arrow keys move between the rows of an open tool menu.
+  function onMenuKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const rows = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[data-row]"));
+    const index = rows.indexOf(document.activeElement as HTMLElement);
+    let next = -1;
+    if (event.key === "ArrowDown") next = Math.min(index + 1, rows.length - 1);
+    else if (event.key === "ArrowUp") next = Math.max(index - 1, 0);
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = rows.length - 1;
+    if (next >= 0) {
+      event.preventDefault();
+      rows[next]?.focus();
+    }
+  }
+
+  /** Replaces the whole document. Not allowed while the document is protected. */
+  function replaceDocument(content: typeof sampleDocument | string, message: string) {
+    const ui = useUiStore.getState();
+    const editor = getEditor();
+    setMenu(null);
+    if (!editor) return;
+    if (ui.isProtected) {
+      ui.showToast({ message: "This document is protected. Choose Stop Protection first.", tone: "warning" });
+      return;
+    }
+    editor.chain().focus().setContent(content).run();
+    ui.showToast({
+      message,
+      tone: "success",
+      actions: [{ label: "Undo", onClick: () => editor.chain().focus().undo().run() }, { label: "OK" }],
+    });
+  }
+
+  function printDocument() {
+    setMenu(null);
+    // Wait for the menu to close so it is not part of the printout.
+    window.setTimeout(() => window.print(), 50);
   }
 
   return (
@@ -57,7 +102,7 @@ export function TabRow() {
       <div className="tab-wrap">
         <button
           type="button"
-          className="tab"
+          className={menu === "file" ? "tab is-active" : "tab"}
           aria-haspopup="menu"
           aria-expanded={menu === "file"}
           onClick={() => toggleMenu("file")}
@@ -66,6 +111,26 @@ export function TabRow() {
         </button>
         {menu === "file" && (
           <div className="tab-pop" role="menu" aria-label="File">
+            <button
+              type="button"
+              role="menuitem"
+              className="tab-pop-item"
+              onClick={() => replaceDocument("<p></p>", "Started a blank document.")}
+            >
+              New blank document
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="tab-pop-item"
+              onClick={() => replaceDocument(sampleDocument, "Sample document restored.")}
+            >
+              Open the sample document
+            </button>
+            <button type="button" role="menuitem" className="tab-pop-item" onClick={printDocument}>
+              Print
+            </button>
+            <div className="tab-pop-divider" role="separator" />
             <button
               type="button"
               role="menuitem"
@@ -81,28 +146,48 @@ export function TabRow() {
       </div>
 
       {CATEGORIES.map((category) => {
-        const isActive = category === activeTab;
+        const isOpen = menu === category;
+        // With no menu open, Home is the resting active tab, as in the Figma prototype.
+        const isActive = isOpen || (menu === null && category === "Home");
+        const tools = TOOLS.filter((tool) => tool.category === category).sort((a, b) => a.label.localeCompare(b.label));
         return (
-          <button
-            key={category}
-            type="button"
-            data-alltools-trigger
-            data-label={category}
-            className={isActive ? "tab is-active" : "tab"}
-            aria-pressed={allToolsOpen && allToolsCategory === category}
-            title={`Show ${category} tools`}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => onCategoryTab(category)}
-          >
-            {category}
-          </button>
+          <div key={category} className="tab-wrap">
+            <button
+              type="button"
+              data-label={category}
+              className={isActive ? "tab is-active" : "tab"}
+              aria-haspopup="dialog"
+              aria-expanded={isOpen}
+              title={`Show ${category} tools`}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => toggleMenu(category)}
+            >
+              {category}
+            </button>
+            {isOpen && (
+              <div
+                className="tab-pop tab-pop--tools"
+                role="dialog"
+                aria-label={`${category} tools`}
+                onKeyDown={onMenuKeyDown}
+              >
+                <div className="pop-header">
+                  <span>{`${category.toUpperCase()} TOOLS · A TO Z`}</span>
+                </div>
+                {tools.length === 0 && <p className="pop-note">No tools in this category yet.</p>}
+                {tools.map((tool) => (
+                  <ToolRow key={tool.id} tool={tool} isPinned={layout.pinned.includes(tool.id)} onRun={runFromMenu} />
+                ))}
+              </div>
+            )}
+          </div>
         );
       })}
 
       <div className="tab-wrap">
         <button
           type="button"
-          className="tab"
+          className={menu === "help" ? "tab is-active" : "tab"}
           aria-haspopup="dialog"
           aria-expanded={menu === "help"}
           onClick={() => toggleMenu("help")}
@@ -127,6 +212,12 @@ export function TabRow() {
               </li>
               <li>
                 <kbd>Shift</kbd> + <kbd>F10</kbd> <span>opens the same menu as right click.</span>
+              </li>
+              <li>
+                <kbd>Ctrl</kbd> + <kbd>F</kbd> <span>Find and replace.</span>
+              </li>
+              <li>
+                <kbd>Ctrl</kbd> + <kbd>K</kbd> <span>Add a link to the selected text.</span>
               </li>
             </ul>
           </div>

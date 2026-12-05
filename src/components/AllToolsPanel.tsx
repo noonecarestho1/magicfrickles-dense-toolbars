@@ -1,12 +1,11 @@
-import { Pin } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent } from "react";
-import { useCurrentLayout, useToolbarStore, useUiStore } from "../state/store";
+import { useCurrentLayout, useUiStore } from "../state/store";
 import { TOOLS } from "../tools/catalog";
 import { runTool } from "../tools/runTool";
 import { CATEGORIES } from "../tools/types";
 import type { Tool } from "../tools/types";
-import { openToolMenu } from "./ToolContextMenu";
+import { ToolRow } from "./ToolRow";
 
 /**
  * Every tool of the app, grouped by category and sorted A to Z inside each group.
@@ -80,12 +79,6 @@ export function AllToolsPanel() {
     runTool(tool.id, { source: "all-tools", anchor: { x: rect.left, y: rect.top } });
   }
 
-  function togglePin(tool: Tool, isPinned: boolean) {
-    const toolbar = useToolbarStore.getState();
-    if (isPinned) toolbar.unpinTool(tool.id);
-    else toolbar.pinTool(tool.id);
-  }
-
   return (
     <div
       ref={panelRef}
@@ -113,37 +106,9 @@ export function AllToolsPanel() {
         <section key={group.name} aria-label={group.name}>
           {!category && <h3 className="alltools-heading">{group.name}</h3>}
           {group.tools.length === 0 && <p className="pop-note">No tools in this category yet.</p>}
-          {group.tools.map((tool) => {
-            const isPinned = layout.pinned.includes(tool.id);
-            const Icon = tool.icon;
-            return (
-              <div key={tool.id} className="alltools-row">
-                <button
-                  type="button"
-                  data-row
-                  className="alltools-run"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={(event) => run(event, tool)}
-                  onContextMenu={(event) => openToolMenu(event, tool.id)}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span className="alltools-name">{tool.label}</span>
-                </button>
-                <button
-                  type="button"
-                  className={isPinned ? "row-pin is-pinned" : "row-pin"}
-                  aria-pressed={isPinned}
-                  aria-label={isPinned ? `Unpin ${tool.label}` : `Pin ${tool.label} to toolbar`}
-                  title={isPinned ? "Pinned. Click to unpin" : "Pin to toolbar"}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => togglePin(tool, isPinned)}
-                >
-                  <Pin size={12} aria-hidden="true" fill={isPinned ? "currentColor" : "none"} />
-                  {isPinned ? "Pinned" : "Pin"}
-                </button>
-              </div>
-            );
-          })}
+          {group.tools.map((tool) => (
+            <ToolRow key={tool.id} tool={tool} isPinned={layout.pinned.includes(tool.id)} onRun={run} />
+          ))}
         </section>
       ))}
     </div>

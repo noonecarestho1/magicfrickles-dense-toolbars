@@ -1203,3 +1203,44 @@
     transition: none !important;
   }
 }
+
+/* Menus under the tab names: every tool of that category. */
+.tab-pop--tools {
+  min-width: 300px;
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+
+.tab-pop-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--border, #dcdcdc);
+}
+
+/* Print only the page, without the app chrome. */
+@media print {
+  .titlebar,
+  .tabrow,
+  .toolbar,
+  .protect-banner,
+  .statusbar,
+  .toast-region,
+  .find-replace,
+  .comments-panel {
+    display: none !important;
+  }
+
+  .app,
+  .canvas-area,
+  .canvas {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  .page {
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+}

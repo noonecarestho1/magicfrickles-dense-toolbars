@@ -100,7 +100,9 @@ Each flow works from start to finish with real input, saved state and feedback. 
 
 ### Everyday word processor tools
 
-Every tool lives in **All tools** (grouped by category) and in search. Clicking a tab name (Home, Insert, Layout, Review) opens All tools on that category.
+Every tool lives in **All tools** (grouped by category) and in search. Clicking a tab name (Home, Insert, Layout, Review) opens a menu right under that tab with every tool of that category. Tools run from there count as uses, and each row has a Pin button.
+
+- **File:** New blank document, Open the sample document, Print, Reset demo
 
 - **Home, text:** Font, Font size, Bold, Italic, Underline, Strikethrough, Subscript, Superscript, Text color, Highlight, Clear formatting
 - **Home, paragraph:** Styles (Normal, Title, Heading 1 to 3), Bullet list, Numbered list, Align left, Align center, Align right, Justify

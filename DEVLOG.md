@@ -36,6 +36,10 @@ Short running notes for the Phase 5 report: what was built, which tools helped, 
 - 70 unit tests for the adaptive rules, layout name validation and search (including the "protet" case). Focus outlines, aria labels, keyboard support for menus and dragging, "Reset demo" in the File tab.
 - Screenshots in `docs/screenshots/` are taken by the automated walk.
 
+### After the first team review
+- **Changed:** clicking a tab name first opened the All tools panel filtered to that category, next to the All tools button. In review this felt disconnected from the tab that was clicked. Each tab now opens its own menu directly under its name with that category's tools. It is still not a ribbon: it is a list with labels and a Pin button on every row, and uses from it count toward the adaptive zone.
+- **Added:** the File tab now has New blank document, Open the sample document and Print, next to Reset demo.
+
 ## Where AI output conflicted with our research or design
 
 These are the places where the AI's first idea went against the user research or the Phase 4 design, and what was done instead.
