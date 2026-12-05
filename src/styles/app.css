@@ -531,6 +531,30 @@
   color: var(--accent);
 }
 
+/* Group name inside a category (Font, Paragraph, Styles). */
+.alltools-subheading {
+  margin: 0;
+  padding: 8px 12px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* In the full list the tab name is the bigger heading above its groups. */
+.alltools-panel .alltools-heading {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border, #e3e3e3);
+  font-size: 13px;
+}
+
+.alltools-panel section:first-of-type .alltools-heading {
+  margin-top: 0;
+  border-top: 0;
+}
+
 .alltools-row {
   display: flex;
   align-items: center;

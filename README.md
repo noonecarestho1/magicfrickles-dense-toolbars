@@ -104,14 +104,29 @@ Every tool lives in **All tools** (grouped by category) and in search. Clicking 
 
 - **File:** New blank document, Open the sample document, Print, Reset demo
 
-- **Home, text:** Font, Font size, Bold, Italic, Underline, Strikethrough, Subscript, Superscript, Text color, Highlight, Clear formatting
-- **Home, paragraph:** Styles (Normal, Title, Heading 1 to 3), Bullet list, Numbered list, Align left, Align center, Align right, Justify
-- **Home, tools:** Undo, Redo, Find and replace (find next, replace, replace all, match count), Dictation, Read Aloud
-- **Insert:** Link, Image (upload), Table (3 by 3, add and delete rows and columns), Equation, Horizontal line
-- **Layout:** Line spacing (1.0, 1.15, 1.5, 2.0), Increase indent, Decrease indent, Page break
-- **References:** Table of contents (built from the headings), Footnote (numbered, with the note at the end of the document)
-- **Review:** Comment (with a comments panel: add, list, resolve), Protect Document, Word count
-- **View:** Zoom (75% to 150%), Comments panel
+Inside each tab the tools sit under the same group names as Word's ribbon, so they are where people expect them. Search results show the tab and group too, for example "Home · Font".
+
+| Tab | Group | Tools |
+| --- | --- | --- |
+| Home | Font | Font, Font size, Bold, Italic, Underline, Strikethrough, Subscript, Superscript, Text color, Highlight, Clear formatting |
+| Home | Paragraph | Bullet list, Numbered list, Align left, Align center, Align right, Justify |
+| Home | Styles | Styles (Normal, Title, Heading 1 to 3) |
+| Home | Editing | Undo, Redo, Find and replace (find next, replace, replace all, match count) |
+| Home | Voice | Dictation, Read Aloud |
+| Insert | Tables | Table (3 by 3, add and delete rows and columns) |
+| Insert | Illustrations | Image (upload), Horizontal line |
+| Insert | Links | Link |
+| Insert | Symbols | Equation |
+| Layout | Paragraph | Line spacing (1.0, 1.15, 1.5, 2.0), Increase indent, Decrease indent |
+| Layout | Page setup | Page break |
+| References | Table of contents | Table of contents (built from the headings) |
+| References | Footnotes | Footnote (numbered, with the note at the end of the document) |
+| Review | Comments | Comment (with a comments panel: add, list, resolve) |
+| Review | Protect | Protect Document |
+| Review | Proofing | Word count |
+| View | Zoom | Zoom (75% to 150%) |
+| View | Show | Comments panel |
+
 - **Status bar:** live word count and an approximate page count
 - **Autosave:** the document, layouts, pins and usage counts are saved in the browser
 

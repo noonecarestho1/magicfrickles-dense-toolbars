@@ -4,6 +4,7 @@ import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { mostUsed, searchTools } from "../state/search";
 import { useCurrentLayout, useToolbarStore } from "../state/store";
 import { TOOLS } from "../tools/catalog";
+import { toolLocation } from "../tools/groups";
 import { runTool } from "../tools/runTool";
 import type { Tool } from "../tools/types";
 import { openToolMenu } from "./ToolContextMenu";
@@ -148,7 +149,7 @@ export function CommandSearch() {
                   <span className="search-name">{tool.label}</span>
                   <span className="search-category">
                     <span className="sr-only">in </span>
-                    {tool.category}
+                    {toolLocation(tool)}
                   </span>
                   <button
                     type="button"

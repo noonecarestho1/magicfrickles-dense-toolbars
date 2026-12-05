@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent } from "react";
 import { useCurrentLayout, useUiStore } from "../state/store";
 import { TOOLS } from "../tools/catalog";
+import { groupTools } from "../tools/groups";
 import { runTool } from "../tools/runTool";
 import { CATEGORIES } from "../tools/types";
 import type { Tool } from "../tools/types";
@@ -19,10 +20,8 @@ export function AllToolsPanel() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const shownCategories = category ? [category] : CATEGORIES;
-  const groups = shownCategories.map((name) => ({
-    name,
-    tools: TOOLS.filter((tool) => tool.category === name).sort((a, b) => a.label.localeCompare(b.label)),
-  }));
+  // Each category is split into its groups (Home: Font, Paragraph, Styles, ...).
+  const sections = shownCategories.map((name) => ({ name, groups: groupTools(name, TOOLS) }));
 
   function rows(): HTMLElement[] {
     return Array.from(panelRef.current?.querySelectorAll<HTMLElement>("[data-row]") ?? []);
@@ -89,7 +88,7 @@ export function AllToolsPanel() {
       onKeyDown={onKeyDown}
     >
       <div className="pop-header">
-        <span>{category ? `ALL TOOLS · ${category.toUpperCase()}` : "ALL TOOLS · BY CATEGORY · A TO Z"}</span>
+        <span>{category ? `ALL TOOLS · ${category.toUpperCase()}` : "ALL TOOLS · BY TAB AND GROUP"}</span>
         {category && (
           <button
             type="button"
@@ -102,12 +101,17 @@ export function AllToolsPanel() {
         )}
       </div>
 
-      {groups.map((group) => (
-        <section key={group.name} aria-label={group.name}>
-          {!category && <h3 className="alltools-heading">{group.name}</h3>}
-          {group.tools.length === 0 && <p className="pop-note">No tools in this category yet.</p>}
-          {group.tools.map((tool) => (
-            <ToolRow key={tool.id} tool={tool} isPinned={layout.pinned.includes(tool.id)} onRun={run} />
+      {sections.map((section) => (
+        <section key={section.name} aria-label={section.name}>
+          {!category && <h3 className="alltools-heading">{section.name}</h3>}
+          {section.groups.length === 0 && <p className="pop-note">No tools in this category yet.</p>}
+          {section.groups.map((group) => (
+            <div key={group.name ?? "other"} role="group" aria-label={group.name ?? section.name}>
+              {group.name && <h4 className="alltools-subheading">{group.name}</h4>}
+              {group.tools.map((tool) => (
+                <ToolRow key={tool.id} tool={tool} isPinned={layout.pinned.includes(tool.id)} onRun={run} />
+              ))}
+            </div>
           ))}
         </section>
       ))}

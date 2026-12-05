@@ -44,6 +44,10 @@ Short running notes for the Phase 5 report: what was built, which tools helped, 
 - **Added:** References (Table of contents, Footnote) and View (Zoom, Comments panel) so no tab is empty. The Home menu is grouped under Text, Paragraph and Tools. All 39 tools are still one catalog.
 - **Changed:** when a full adaptive zone pushes a tool out, the message now names it ("Align center added to your toolbar in place of Table, which you used least."). This was item 11 below, first left out to keep the plan's exact text, and adopted by the team because a tool should never disappear without a reason.
 
+### After the third team review
+- **Changed:** tools are now grouped inside every tab under the group names from Word's ribbon (Home: Font, Paragraph, Styles, Editing, Voice; Insert: Tables, Illustrations, Links, Symbols; and so on). The groups show in the tab menus, in All tools, and next to each search result ("Home · Font"). The earlier Home headings (Text, Paragraph, Tools) were the AI's own names; the team replaced them with the names people already know, which fits our finding that people look for a tool where they remember it.
+- The group of each tool is one field in the catalog and the order is one table in `src/tools/groups.ts`, so the three places can never disagree.
+
 ## Where AI output conflicted with our research or design
 
 These are the places where the AI's first idea went against the user research or the Phase 4 design, and what was done instead.
