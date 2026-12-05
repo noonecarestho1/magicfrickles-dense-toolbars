@@ -40,11 +40,12 @@ To start over at any time, open the **File** tab and choose **Reset demo**. It c
 | `react`, `react-dom` | The user interface |
 | `vite`, `@vitejs/plugin-react`, `typescript` | Dev server, build and type checking |
 | `@tiptap/react`, `@tiptap/pm`, `@tiptap/starter-kit` | The document editor (free, MIT licensed TipTap core). Gives paragraphs, headings, lists, bold, italic, underline, strikethrough, links, horizontal line, undo and redo |
-| `@tiptap/extension-text-style`, `@tiptap/extension-color`, `@tiptap/extension-font-family`, `@tiptap/extension-highlight` | Font, font size, text color and highlight |
-| `@tiptap/extension-subscript`, `@tiptap/extension-superscript`, `@tiptap/extension-underline`, `@tiptap/extension-link` | Subscript, superscript, underline and links |
+| `@tiptap/extension-text-style`, `@tiptap/extension-highlight` | Font, font size, text color and highlight |
+| `@tiptap/extension-subscript`, `@tiptap/extension-superscript` | Subscript and superscript |
+| `@tiptap/extensions` | Placeholder text and keeping the selection visible while a dialog is open |
 | `@tiptap/extension-text-align` | Align left, center, right and justify |
 | `@tiptap/extension-image` | Images, stored in the document as data URLs |
-| `@tiptap/extension-table`, `-table-row`, `-table-cell`, `-table-header` | Tables with add and remove row and column |
+| `@tiptap/extension-table` | Tables with add and remove row and column |
 | `@tiptap/extension-character-count` | Live word and character counts |
 | `katex` | Renders equations |
 | `zustand` | App state, saved to the browser's localStorage |
@@ -53,7 +54,7 @@ To start over at any time, open the **File** tab and choose **Reset demo**. It c
 | `lucide-react` | Icons |
 | `vitest` | Unit tests |
 
-No paid TipTap packages are used. Indent, line spacing, page break, comments, equations and find and replace are small custom extensions in `src/editor/extensions/`.
+No paid TipTap packages are used. Indent, paragraph line spacing, page break, comments, equations and the find and replace highlighting are small custom extensions in `src/editor/extensions/`.
 
 ## Implemented features
 
