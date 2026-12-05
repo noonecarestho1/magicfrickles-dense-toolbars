@@ -28,6 +28,7 @@ export const useUiStore = create<UiStore>((set) => ({
   isProtected: false,
   findReplaceOpen: false,
   commentsOpen: false,
+  zoom: 1,
   dialog: null,
   dictation: "idle",
   readAloud: "idle",
@@ -63,6 +64,7 @@ export const useUiStore = create<UiStore>((set) => ({
   closeDialog: () => set({ dialog: null }),
   setDictation: (state) => set({ dictation: state }),
   setReadAloud: (state) => set({ readAloud: state }),
+  setZoom: (zoom) => set({ zoom }),
 }));
 
 /* ------------------------------------------------------------------ */
@@ -115,8 +117,12 @@ export const useToolbarStore = create<ToolbarStore>()(
               left > 0
                 ? ` Use it ${left} more ${left === 1 ? "time" : "times"} and it moves to the front.`
                 : "";
+            // When the zone was full, say which tool made room, so nothing vanishes without a reason.
+            const where = event.replaced
+              ? ` in place of ${labelOf(event.replaced)}, which you used least`
+              : "";
             useUiStore.getState().showToast({
-              message: `${labelOf(toolId)} added to your toolbar.${hint}`,
+              message: `${labelOf(toolId)} added to your toolbar${where}.${hint}`,
               tone: "success",
               actions: [OK],
             });

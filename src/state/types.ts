@@ -95,6 +95,8 @@ export interface UiState {
   dialog: DialogKind | null;
   dictation: "idle" | "listening";
   readAloud: "idle" | "speaking";
+  /** Page zoom, 1 = 100%. A view setting, so it is not saved. */
+  zoom: number;
 }
 
 export interface UiActions {
@@ -112,6 +114,7 @@ export interface UiActions {
   closeDialog: () => void;
   setDictation: (state: "idle" | "listening") => void;
   setReadAloud: (state: "idle" | "speaking") => void;
+  setZoom: (zoom: number) => void;
 }
 
 export type UiStore = UiState & UiActions;

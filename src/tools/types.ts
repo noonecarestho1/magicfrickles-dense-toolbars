@@ -37,6 +37,8 @@ export type Tool = {
   label: string;
   icon: LucideIcon;
   category: ToolCategory;
+  /** Optional heading inside a long tab menu, e.g. Home: "Text", "Paragraph", "Tools". */
+  group?: string;
   /** Extra search words, e.g. protect: ["lock", "restrict", "password", "read only"]. */
   keywords: string[];
   /** Calls TipTap commands or app actions. Not called directly when `options` is set. */

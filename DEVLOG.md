@@ -40,6 +40,10 @@ Short running notes for the Phase 5 report: what was built, which tools helped, 
 - **Changed:** clicking a tab name first opened the All tools panel filtered to that category, next to the All tools button. In review this felt disconnected from the tab that was clicked. Each tab now opens its own menu directly under its name with that category's tools. It is still not a ribbon: it is a list with labels and a Pin button on every row, and uses from it count toward the adaptive zone.
 - **Added:** the File tab now has New blank document, Open the sample document and Print, next to Reset demo.
 
+### After the second team review
+- **Added:** References (Table of contents, Footnote) and View (Zoom, Comments panel) so no tab is empty. The Home menu is grouped under Text, Paragraph and Tools. All 39 tools are still one catalog.
+- **Changed:** when a full adaptive zone pushes a tool out, the message now names it ("Align center added to your toolbar in place of Table, which you used least."). This was item 11 below, first left out to keep the plan's exact text, and adopted by the team because a tool should never disappear without a reason.
+
 ## Where AI output conflicted with our research or design
 
 These are the places where the AI's first idea went against the user research or the Phase 4 design, and what was done instead.

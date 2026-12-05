@@ -100,7 +100,7 @@ Each flow works from start to finish with real input, saved state and feedback. 
 
 ### Everyday word processor tools
 
-Every tool lives in **All tools** (grouped by category) and in search. Clicking a tab name (Home, Insert, Layout, Review) opens a menu right under that tab with every tool of that category. Tools run from there count as uses, and each row has a Pin button.
+Every tool lives in **All tools** (grouped by category) and in search. Clicking a tab name (Home, Insert, Layout, References, Review, View) opens a menu right under that tab with every tool of that category. Tools run from there count as uses, and each row has a Pin button.
 
 - **File:** New blank document, Open the sample document, Print, Reset demo
 
@@ -109,7 +109,9 @@ Every tool lives in **All tools** (grouped by category) and in search. Clicking 
 - **Home, tools:** Undo, Redo, Find and replace (find next, replace, replace all, match count), Dictation, Read Aloud
 - **Insert:** Link, Image (upload), Table (3 by 3, add and delete rows and columns), Equation, Horizontal line
 - **Layout:** Line spacing (1.0, 1.15, 1.5, 2.0), Increase indent, Decrease indent, Page break
+- **References:** Table of contents (built from the headings), Footnote (numbered, with the note at the end of the document)
 - **Review:** Comment (with a comments panel: add, list, resolve), Protect Document, Word count
+- **View:** Zoom (75% to 150%), Comments panel
 - **Status bar:** live word count and an approximate page count
 - **Autosave:** the document, layouts, pins and usage counts are saved in the browser
 
@@ -125,7 +127,7 @@ The toolbar has two zones, and each layout keeps its own copy of both.
 The rules:
 
 1. **Every use counts.** Running a tool from the toolbar, All tools, search or a keyboard shortcut adds one to its count in the current layout.
-2. **A tool joins after one use.** A tool that is not on the toolbar joins the end of the adaptive zone with a NEW badge. If the zone is full, it takes the place of the least used tool that is not new.
+2. **A tool joins after one use.** A tool that is not on the toolbar joins the end of the adaptive zone with a NEW badge. If the zone is full, it takes the place of the least used tool that is not new, and the message names the tool that made room.
 3. **A tool moves to the front after three uses.** Once a tool has been used 3 times and more than the tool in the first slot, it moves to the first slot and shows its count. The other tools shift right by one. Nothing is ever shuffled.
 4. **Every change is explained and can be undone.** A message appears in the same spot each time, says what changed and why, and has an Undo button.
 5. **Pin** a tool by right clicking it (in the adaptive zone, All tools or search) and choosing **Pin to toolbar**. It moves to the end of the pinned zone.
@@ -157,7 +159,7 @@ docs/           screenshots and Figma reference images
 - **Images are stored inside the document**, so very large images are refused to stay within the browser's storage limit.
 - **No accounts and no real collaboration.** Comments are local and have no author.
 - **Novice and pro modes are not built.** They were deferred in our Phase 4 report.
-- **The References and View tabs have no tools yet.**
+- **The table of contents is a snapshot.** It does not update when headings change, so insert it again after editing. Footnotes are not renumbered if one is deleted.
 - **The sample document is mock content.**
 
 ## Development notes

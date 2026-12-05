@@ -12,6 +12,25 @@ import { ToolRow } from "./ToolRow";
 type OpenMenu = "file" | "help" | ToolCategory | null;
 
 /**
+ * Splits a tab's tools under their group headings (Home: Text, Paragraph, Tools),
+ * in catalog order, A to Z inside each group. Tabs without groups get one plain list.
+ */
+function groupTools(tools: Tool[]): { name: string | null; tools: Tool[] }[] {
+  const groups: { name: string | null; tools: Tool[] }[] = [];
+  for (const tool of tools) {
+    const name = tool.group ?? null;
+    let group = groups.find((candidate) => candidate.name === name);
+    if (!group) {
+      group = { name, tools: [] };
+      groups.push(group);
+    }
+    group.tools.push(tool);
+  }
+  groups.forEach((group) => group.tools.sort((a, b) => a.label.localeCompare(b.label)));
+  return groups;
+}
+
+/**
  * Tab names under the title bar. There is no ribbon behind them:
  * each tab opens a menu right under its name with every tool of that category.
  * The tools come from the catalog and run through runTool, so a use from here
@@ -149,7 +168,7 @@ export function TabRow() {
         const isOpen = menu === category;
         // With no menu open, Home is the resting active tab, as in the Figma prototype.
         const isActive = isOpen || (menu === null && category === "Home");
-        const tools = TOOLS.filter((tool) => tool.category === category).sort((a, b) => a.label.localeCompare(b.label));
+        const tools = TOOLS.filter((tool) => tool.category === category);
         return (
           <div key={category} className="tab-wrap">
             <button
@@ -172,11 +191,21 @@ export function TabRow() {
                 onKeyDown={onMenuKeyDown}
               >
                 <div className="pop-header">
-                  <span>{`${category.toUpperCase()} TOOLS · A TO Z`}</span>
+                  <span>{`${category.toUpperCase()} TOOLS`}</span>
                 </div>
                 {tools.length === 0 && <p className="pop-note">No tools in this category yet.</p>}
-                {tools.map((tool) => (
-                  <ToolRow key={tool.id} tool={tool} isPinned={layout.pinned.includes(tool.id)} onRun={runFromMenu} />
+                {groupTools(tools).map((group) => (
+                  <section key={group.name ?? "all"} aria-label={group.name ?? category}>
+                    {group.name && <h3 className="alltools-heading">{group.name}</h3>}
+                    {group.tools.map((tool) => (
+                      <ToolRow
+                        key={tool.id}
+                        tool={tool}
+                        isPinned={layout.pinned.includes(tool.id)}
+                        onRun={runFromMenu}
+                      />
+                    ))}
+                  </section>
                 ))}
               </div>
             )}

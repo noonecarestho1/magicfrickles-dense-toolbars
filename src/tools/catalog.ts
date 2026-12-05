@@ -1,3 +1,4 @@
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/react";
 import {
   ALargeSmall,
@@ -17,9 +18,12 @@ import {
   Link,
   List,
   ListOrdered,
+  ListTree,
   Lock,
   MessageSquarePlus,
+  MessagesSquare,
   Mic,
+  NotebookPen,
   Minus,
   Redo2,
   RemoveFormatting,
@@ -35,6 +39,7 @@ import {
   Undo2,
   UnfoldVertical,
   Volume2,
+  ZoomIn,
 } from "lucide-react";
 import { toggleDictation, toggleReadAloud } from "../editor/speech";
 import { useUiStore } from "../state/store";
@@ -297,6 +302,81 @@ function toggleProtection({ ui }: ToolContext): void {
   });
 }
 
+
+/* ------------------------------------------------------------------ */
+/* References and View                                                 */
+/* ------------------------------------------------------------------ */
+
+/** Inserts a list of the document's headings at the cursor. */
+function insertTableOfContents({ editor, ui }: ToolContext): void {
+  const headings: string[] = [];
+  editor.state.doc.descendants((node) => {
+    if (node.type.name === "heading" && node.textContent.trim()) headings.push(node.textContent.trim());
+  });
+  if (headings.length === 0) {
+    ui.showToast({ message: "There are no headings yet. Use Styles to add a Heading first.", tone: "warning" });
+    return;
+  }
+  editor
+    .chain()
+    .focus()
+    .insertContent([
+      { type: "paragraph", content: [{ type: "text", text: "Contents", marks: [{ type: "bold" }] }] },
+      {
+        type: "bulletList",
+        content: headings.map((text) => ({
+          type: "listItem",
+          content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+        })),
+      },
+    ])
+    .run();
+}
+
+/** True for a paragraph that starts with a superscript number, which is how a footnote is stored. */
+function isFootnoteParagraph(node: ProseMirrorNode): boolean {
+  const first = node.firstChild;
+  return (
+    node.type.name === "paragraph" &&
+    !!first &&
+    first.isText &&
+    /^\d+$/.test(first.text ?? "") &&
+    first.marks.some((mark) => mark.type.name === "superscript")
+  );
+}
+
+/** Puts the next footnote number at the cursor and starts the matching note at the end of the document. */
+function insertFootnote({ editor }: ToolContext): void {
+  let existing = 0;
+  editor.state.doc.forEach((node) => {
+    if (isFootnoteParagraph(node)) existing += 1;
+  });
+  const number = String(existing + 1);
+  const marker = { type: "text", text: number, marks: [{ type: "superscript" }] };
+
+  editor.chain().focus().insertContent(marker).run();
+  const end = editor.state.doc.content.size;
+  editor
+    .chain()
+    .insertContentAt(end, [
+      // A line separates the notes from the text, added with the first note only.
+      ...(existing === 0 ? [{ type: "horizontalRule" }] : []),
+      { type: "paragraph", content: [marker, { type: "text", text: " " }] },
+    ])
+    .focus("end")
+    .unsetSuperscript()
+    .run();
+}
+
+const ZOOM_LEVELS = [75, 90, 100, 125, 150];
+
+const zoomOptions: ToolOption[] = ZOOM_LEVELS.map((percent) => ({
+  id: String(percent),
+  label: `${percent}%`,
+  run: ({ ui }) => ui.setZoom(percent / 100),
+  isActive: () => useUiStore.getState().zoom === percent / 100,
+}));
+
 /* ------------------------------------------------------------------ */
 /* The catalog                                                         */
 /* ------------------------------------------------------------------ */
@@ -308,6 +388,7 @@ export const TOOLS: Tool[] = [
     label: "Font",
     icon: Type,
     category: "Home",
+    group: "Text",
     keywords: ["font family", "typeface", "arial", "georgia", "times new roman", "courier", "verdana", "inter"],
     run: opensMenu,
     options: fontFamilyOptions,
@@ -318,6 +399,7 @@ export const TOOLS: Tool[] = [
     label: "Font size",
     icon: ALargeSmall,
     category: "Home",
+    group: "Text",
     keywords: ["text size", "bigger", "smaller", "larger", "points", "pt", "grow", "shrink"],
     run: opensMenu,
     options: fontSizeOptions,
@@ -328,6 +410,7 @@ export const TOOLS: Tool[] = [
     label: "Bold",
     icon: Bold,
     category: "Home",
+    group: "Text",
     keywords: ["strong", "heavy", "thick", "emphasis", "ctrl b"],
     run: ({ editor }) => editor.chain().focus().toggleBold().run(),
     isActive: (editor) => editor.isActive("bold"),
@@ -338,6 +421,7 @@ export const TOOLS: Tool[] = [
     label: "Italic",
     icon: Italic,
     category: "Home",
+    group: "Text",
     keywords: ["slanted", "emphasis", "oblique", "ctrl i"],
     run: ({ editor }) => editor.chain().focus().toggleItalic().run(),
     isActive: (editor) => editor.isActive("italic"),
@@ -348,6 +432,7 @@ export const TOOLS: Tool[] = [
     label: "Underline",
     icon: Underline,
     category: "Home",
+    group: "Text",
     keywords: ["underscore", "line under", "ctrl u"],
     run: ({ editor }) => editor.chain().focus().toggleUnderline().run(),
     isActive: (editor) => editor.isActive("underline"),
@@ -358,6 +443,7 @@ export const TOOLS: Tool[] = [
     label: "Strikethrough",
     icon: Strikethrough,
     category: "Home",
+    group: "Text",
     keywords: ["strike", "cross out", "line through", "delete text"],
     run: ({ editor }) => editor.chain().focus().toggleStrike().run(),
     isActive: (editor) => editor.isActive("strike"),
@@ -368,6 +454,7 @@ export const TOOLS: Tool[] = [
     label: "Subscript",
     icon: Subscript,
     category: "Home",
+    group: "Text",
     keywords: ["sub", "below", "lower", "small number", "chemistry", "h2o"],
     // Text cannot be both at once, so turn the other one off first.
     run: ({ editor }) => editor.chain().focus().unsetSuperscript().toggleSubscript().run(),
@@ -379,6 +466,7 @@ export const TOOLS: Tool[] = [
     label: "Superscript",
     icon: Superscript,
     category: "Home",
+    group: "Text",
     keywords: ["super", "above", "raised", "exponent", "power", "squared", "small number"],
     run: ({ editor }) => editor.chain().focus().unsetSubscript().toggleSuperscript().run(),
     isActive: (editor) => editor.isActive("superscript"),
@@ -389,6 +477,7 @@ export const TOOLS: Tool[] = [
     label: "Text color",
     icon: Baseline,
     category: "Home",
+    group: "Text",
     keywords: ["font color", "colour", "red", "blue", "green", "paint"],
     run: opensMenu,
     options: textColorOptions,
@@ -399,6 +488,7 @@ export const TOOLS: Tool[] = [
     label: "Highlight",
     icon: Highlighter,
     category: "Home",
+    group: "Text",
     keywords: ["highlighter", "marker", "background color", "yellow", "mark"],
     run: opensMenu,
     options: highlightOptions,
@@ -410,6 +500,7 @@ export const TOOLS: Tool[] = [
     label: "Clear formatting",
     icon: RemoveFormatting,
     category: "Home",
+    group: "Text",
     keywords: ["remove formatting", "reset", "plain text", "erase style", "eraser", "normal"],
     run: ({ editor }) => clearFormatting(editor),
     editsDocument: true,
@@ -421,6 +512,7 @@ export const TOOLS: Tool[] = [
     label: "Styles",
     icon: CaseSensitive,
     category: "Home",
+    group: "Paragraph",
     keywords: ["heading", "title", "normal", "h1", "h2", "h3", "header", "paragraph style", "subtitle"],
     run: opensMenu,
     options: stylesOptions,
@@ -431,6 +523,7 @@ export const TOOLS: Tool[] = [
     label: "Bullet list",
     icon: List,
     category: "Home",
+    group: "Paragraph",
     keywords: ["bullets", "unordered list", "dots", "points", "ul"],
     run: ({ editor }) => editor.chain().focus().toggleBulletList().run(),
     isActive: (editor) => editor.isActive("bulletList"),
@@ -441,6 +534,7 @@ export const TOOLS: Tool[] = [
     label: "Numbered list",
     icon: ListOrdered,
     category: "Home",
+    group: "Paragraph",
     keywords: ["numbers", "ordered list", "numbering", "steps", "1 2 3", "ol"],
     run: ({ editor }) => editor.chain().focus().toggleOrderedList().run(),
     isActive: (editor) => editor.isActive("orderedList"),
@@ -451,6 +545,7 @@ export const TOOLS: Tool[] = [
     label: "Align left",
     icon: AlignLeft,
     category: "Home",
+    group: "Paragraph",
     keywords: ["alignment", "left align", "flush left"],
     run: ({ editor }) => editor.chain().focus().setTextAlign("left").run(),
     // Left is also what a paragraph with no alignment looks like.
@@ -465,6 +560,7 @@ export const TOOLS: Tool[] = [
     label: "Align center",
     icon: AlignCenter,
     category: "Home",
+    group: "Paragraph",
     keywords: ["alignment", "centre", "center align", "middle"],
     run: ({ editor }) => editor.chain().focus().setTextAlign("center").run(),
     isActive: (editor) => editor.isActive({ textAlign: "center" }),
@@ -475,6 +571,7 @@ export const TOOLS: Tool[] = [
     label: "Align right",
     icon: AlignRight,
     category: "Home",
+    group: "Paragraph",
     keywords: ["alignment", "right align", "flush right"],
     run: ({ editor }) => editor.chain().focus().setTextAlign("right").run(),
     isActive: (editor) => editor.isActive({ textAlign: "right" }),
@@ -485,6 +582,7 @@ export const TOOLS: Tool[] = [
     label: "Justify",
     icon: AlignJustify,
     category: "Home",
+    group: "Paragraph",
     keywords: ["alignment", "justified", "full width", "even edges", "block"],
     run: ({ editor }) => editor.chain().focus().setTextAlign("justify").run(),
     isActive: (editor) => editor.isActive({ textAlign: "justify" }),
@@ -497,6 +595,7 @@ export const TOOLS: Tool[] = [
     label: "Undo",
     icon: Undo2,
     category: "Home",
+    group: "Tools",
     keywords: ["back", "revert", "step back", "mistake", "ctrl z"],
     run: ({ editor }) => editor.chain().focus().undo().run(),
     editsDocument: true,
@@ -506,6 +605,7 @@ export const TOOLS: Tool[] = [
     label: "Redo",
     icon: Redo2,
     category: "Home",
+    group: "Tools",
     keywords: ["again", "forward", "repeat", "ctrl y"],
     run: ({ editor }) => editor.chain().focus().redo().run(),
     editsDocument: true,
@@ -515,6 +615,7 @@ export const TOOLS: Tool[] = [
     label: "Find and replace",
     icon: Search,
     category: "Home",
+    group: "Tools",
     keywords: ["find", "replace", "search text", "look for", "swap words", "ctrl f"],
     run: ({ ui }) => ui.setFindReplaceOpen(true),
   },
@@ -523,6 +624,7 @@ export const TOOLS: Tool[] = [
     label: "Dictation",
     icon: Mic,
     category: "Home",
+    group: "Tools",
     keywords: ["voice", "speech", "microphone", "mic", "speak", "talk", "dictate", "voice typing", "speech to text", "accessibility"],
     run: ({ editor, ui }) => toggleDictation(editor, ui),
     isActive: () => useUiStore.getState().dictation === "listening",
@@ -533,6 +635,7 @@ export const TOOLS: Tool[] = [
     label: "Read Aloud",
     icon: Volume2,
     category: "Home",
+    group: "Tools",
     keywords: ["listen", "text to speech", "narrate", "narrator", "speak", "hear", "audio", "voice", "tts", "accessibility"],
     run: ({ editor, ui }) => toggleReadAloud(editor, ui),
     isActive: () => useUiStore.getState().readAloud === "speaking",
@@ -656,6 +759,46 @@ export const TOOLS: Tool[] = [
     category: "Review",
     keywords: ["count words", "characters", "length", "statistics", "how many words", "paragraphs", "pages"],
     run: ({ ui }) => ui.openDialog("word-count"),
+  },
+
+  /* ---------- References ---------- */
+  {
+    id: "table-of-contents",
+    label: "Table of contents",
+    icon: ListTree,
+    category: "References",
+    keywords: ["toc", "contents", "outline", "headings list", "index"],
+    run: insertTableOfContents,
+    editsDocument: true,
+  },
+  {
+    id: "footnote",
+    label: "Footnote",
+    icon: NotebookPen,
+    category: "References",
+    keywords: ["note", "citation", "cite", "reference", "source", "endnote"],
+    run: insertFootnote,
+    editsDocument: true,
+  },
+
+  /* ---------- View ---------- */
+  {
+    id: "zoom",
+    label: "Zoom",
+    icon: ZoomIn,
+    category: "View",
+    keywords: ["magnify", "bigger", "smaller", "scale", "enlarge", "page size", "percent"],
+    run: () => undefined,
+    options: zoomOptions,
+  },
+  {
+    id: "comments-panel",
+    label: "Comments panel",
+    icon: MessagesSquare,
+    category: "View",
+    keywords: ["show comments", "hide comments", "notes", "feedback", "sidebar", "review pane"],
+    run: ({ ui }) => ui.setCommentsOpen(!useUiStore.getState().commentsOpen),
+    isActive: () => useUiStore.getState().commentsOpen,
   },
 ];
 
