@@ -1,0 +1,1205 @@
+/*
+ * App shell and adaptive toolbar styles. Sizes follow the Figma prototype (1440 x 900).
+ * Design tokens are in src/index.css. Editor styles are in styles/editor.css.
+ */
+
+/* ---------- Window layout ---------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.canvas-area {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--canvas);
+}
+
+.canvas-row {
+  display: flex;
+  align-items: flex-start;
+  min-height: 100%;
+}
+
+.canvas-page {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: fit-content;
+  padding: 32px 24px 48px;
+}
+
+/* ---------- Title bar ---------- */
+
+.titlebar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  color: #fff;
+  background: var(--accent);
+  user-select: none;
+}
+
+.titlebar-badge {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  background: #fff;
+}
+
+.titlebar-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.titlebar-saved {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.titlebar-controls {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: auto;
+}
+
+/* ---------- Tab row ---------- */
+
+.tabrow {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  height: 36px;
+  padding: 0 16px;
+  background: var(--surface-alt);
+  user-select: none;
+}
+
+.tab-wrap {
+  position: relative;
+  display: flex;
+}
+
+.tab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-size: 13px;
+  color: #3b3b3b;
+  background: transparent;
+}
+
+/* Reserves the width of the bold label, so tabs do not shift when one becomes active. */
+.tab[data-label]::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
+}
+
+.tab:hover,
+.tab[aria-expanded="true"] {
+  background: var(--hover);
+}
+
+.tab.is-active {
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.tab-pop {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 60;
+  min-width: 270px;
+  padding: 6px;
+  border: 1px solid #cfcfcf;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.tab-pop--help {
+  left: auto;
+  right: -120px;
+  min-width: 330px;
+}
+
+.tab-pop-item {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  text-align: left;
+  background: transparent;
+}
+
+.tab-pop-item:hover {
+  background: var(--hover);
+}
+
+.tab-pop-item.is-danger {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.tab-pop-note {
+  margin: 0;
+  padding: 6px 10px 4px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.tab-pop-title {
+  margin: 0;
+  padding: 6px 10px 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.help-list {
+  margin: 0;
+  padding: 0 10px 6px;
+  list-style: none;
+}
+
+.help-list li {
+  padding: 5px 0;
+  line-height: 1.6;
+}
+
+.help-list kbd {
+  padding: 1px 6px;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 11px;
+  background: var(--surface-alt);
+}
+
+/* ---------- Toolbar row ---------- */
+
+.toolbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 104px;
+  padding: 6px 16px;
+  border-bottom: 1px solid #d0d0d0;
+  background: var(--surface);
+  user-select: none;
+}
+
+/* The two zones scroll sideways as a last resort. Everything else keeps its place. */
+.toolbar-zones {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 12px;
+  min-width: 0;
+  /* Room for the badges that stick out of the zone a little. */
+  padding: 4px 0 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.toolbar-spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.zone {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  padding: 4px 6px 0;
+  border-radius: 8px;
+}
+
+.zone--pinned {
+  border: 1px solid var(--accent-border);
+  background: var(--accent-tint);
+}
+
+.zone--adaptive {
+  border: 1.5px dashed #b5b5b5;
+  background: var(--surface);
+}
+
+.zone-tools {
+  display: flex;
+  align-items: center;
+  min-width: 132px;
+  height: 64px;
+}
+
+.zone-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 10px;
+  white-space: nowrap;
+  color: #5c5c5c;
+}
+
+.zone-empty {
+  margin: 0;
+  padding: 0 10px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+/* ---------- Tool button (icon and label) ---------- */
+
+.tool-slot {
+  position: relative;
+  flex: none;
+  min-width: 66px;
+  height: 64px;
+}
+
+.tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text);
+  background: transparent;
+}
+
+.tool-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.tool-btn:focus-visible {
+  outline-offset: -2px;
+}
+
+.tool-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.tool-chevron {
+  flex: none;
+  opacity: 0.7;
+}
+
+/* The tool the app just brought forward (NEW or count badge). */
+.tool-slot.has-badge .tool-btn {
+  border-color: var(--accent-border);
+  background: var(--accent-tint);
+}
+
+/* Pressed state: Bold is on, the document is protected, dictation is listening. */
+.tool-slot.is-active .tool-btn {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--accent-tint-strong);
+}
+
+.tool-slot.is-listening .tool-btn {
+  animation: listening-ring 1.4s ease-out infinite;
+}
+
+.tool-badge {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  color: #fff;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.tool-badge--new {
+  letter-spacing: 0.04em;
+}
+
+.tool-pin-mark {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.tool-grip {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  color: #9a9a9a;
+  background: transparent;
+  cursor: grab;
+}
+
+.tool-grip:hover,
+.tool-grip:focus-visible {
+  color: var(--accent);
+}
+
+.sortable-tool {
+  position: relative;
+  flex: none;
+  touch-action: none;
+}
+
+.sortable-tool.is-dragging {
+  z-index: 5;
+  cursor: grabbing;
+}
+
+.sortable-tool.is-dragging .tool-btn {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* More than 9 tools: slightly narrower buttons, so 6 pinned + 6 adaptive fit at 1440 px. */
+.toolbar--compact .tool-slot {
+  min-width: 56px;
+}
+
+.toolbar--compact .tool-btn {
+  padding-right: 3px;
+  padding-left: 3px;
+}
+
+.toolbar--compact .toolbar-zones,
+.toolbar--compact {
+  gap: 8px;
+}
+
+/* ---------- All tools button and panel ---------- */
+
+.alltools-wrap {
+  position: relative;
+  flex: none;
+}
+
+.alltools-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent);
+  background: #eef3fb;
+}
+
+.alltools-btn:hover,
+.alltools-btn[aria-expanded="true"] {
+  background: var(--accent-tint-strong);
+}
+
+/* Shared look of the three popovers under the toolbar. They all start at the same height. */
+.alltools-panel,
+.search-pop,
+.layout-menu {
+  position: absolute;
+  top: calc(100% + 28px);
+  z-index: 40;
+  border: 1px solid #cfcfcf;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.alltools-panel {
+  left: 0;
+  width: 330px;
+  max-height: min(600px, calc(100vh - 220px));
+  padding-bottom: 6px;
+  overflow-y: auto;
+}
+
+.alltools-panel:focus {
+  outline: none;
+}
+
+.pop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 6px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #767676;
+}
+
+.pop-header-link {
+  padding: 0;
+  border: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--accent);
+  background: transparent;
+}
+
+.pop-header-link:hover {
+  text-decoration: underline;
+}
+
+.pop-note {
+  margin: 0;
+  padding: 6px 12px 10px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.alltools-heading {
+  margin: 0;
+  padding: 10px 12px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.alltools-row {
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+}
+
+.alltools-row:hover,
+.alltools-row:focus-within {
+  background: var(--accent-tint);
+}
+
+.alltools-run {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  font-size: 13.5px;
+  text-align: left;
+  background: transparent;
+}
+
+.alltools-run:focus-visible {
+  outline-offset: -2px;
+}
+
+.alltools-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Small "Pin" pill used in All Tools rows and search results. */
+.row-pin {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent-tint-strong);
+}
+
+.row-pin:hover {
+  color: #fff;
+  background: var(--accent);
+}
+
+.row-pin.is-pinned {
+  border-color: var(--border);
+  color: var(--muted);
+  background: transparent;
+}
+
+.row-pin.is-pinned[aria-disabled="true"] {
+  cursor: default;
+}
+
+.row-pin.is-pinned[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Command search ---------- */
+
+.search {
+  position: relative;
+  /* Shrinks before the zones do. */
+  flex: 0 100 280px;
+  min-width: 190px;
+}
+
+.search-icon {
+  position: absolute;
+  top: 10px;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px 0 38px;
+  border: 1px solid #c6c6c6;
+  border-radius: 18px;
+  font-size: 13px;
+  background: var(--surface-alt);
+}
+
+.search-input::placeholder {
+  color: #7a7a7a;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  outline: none;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.search-pop {
+  left: 50%;
+  width: 358px;
+  padding-bottom: 6px;
+  transform: translateX(-50%);
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 35px;
+  padding: 0 10px 0 12px;
+  cursor: pointer;
+}
+
+.search-row.is-highlighted {
+  background: var(--accent-tint);
+}
+
+.search-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-category {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+/* ---------- Layout chip and menu ---------- */
+
+.layout-wrap {
+  position: relative;
+  flex: none;
+}
+
+.layout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 6px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: #f0f0f0;
+}
+
+.layout-chip:hover,
+.layout-chip.is-open {
+  background: var(--accent-tint-strong);
+}
+
+.layout-chip-name {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+}
+
+.layout-avatar--other {
+  color: #444;
+  background: #e1e1e1;
+}
+
+.layout-menu {
+  right: 0;
+  width: 336px;
+  padding-bottom: 4px;
+}
+
+.layout-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layout-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px 0 12px;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.layout-row .layout-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 10.5px;
+}
+
+.layout-row.is-current {
+  font-weight: 500;
+  background: var(--accent-tint);
+}
+
+.layout-row--button {
+  border: 0;
+  background: transparent;
+}
+
+.layout-row--button:hover:not(:disabled) {
+  background: var(--hover);
+}
+
+.layout-row--button:focus-visible,
+.layout-rename:focus-visible {
+  outline-offset: -2px;
+}
+
+.layout-row--button:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.layout-row-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layout-current {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.layout-rename {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--accent);
+  background: transparent;
+}
+
+.layout-rename:hover {
+  text-decoration: underline;
+}
+
+.layout-new {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.layout-row--new {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.layout-row--new svg {
+  width: 22px;
+}
+
+.layout-form {
+  padding: 0 4px;
+}
+
+.layout-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 6px 0 7px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.layout-field .layout-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 10.5px;
+}
+
+.layout-field.is-invalid {
+  border-color: var(--danger);
+}
+
+.layout-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font-size: 13.5px;
+  background: transparent;
+}
+
+.layout-save,
+.layout-cancel {
+  flex: none;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.layout-save {
+  color: #fff;
+  background: var(--accent);
+}
+
+.layout-save:hover {
+  background: var(--accent-dark);
+}
+
+.layout-cancel {
+  padding: 0 4px;
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+}
+
+.layout-cancel:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.layout-error {
+  margin: 4px 6px 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+/* ---------- Context menu and option menu (fixed to the window) ---------- */
+
+.tool-menu,
+.option-menu {
+  position: fixed;
+  z-index: 100;
+  min-width: 228px;
+  padding: 4px 0;
+  border: 1px solid #cfcfcf;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.option-menu {
+  min-width: 200px;
+  max-height: min(440px, calc(100vh - 16px));
+  overflow-y: auto;
+}
+
+.option-menu .pop-header {
+  padding: 8px 14px 4px;
+}
+
+.tool-menu-item,
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 32px;
+  padding: 2px 14px;
+  border: 0;
+  font-size: 13.5px;
+  text-align: left;
+  background: transparent;
+}
+
+.tool-menu-item:hover,
+.tool-menu-item:focus-visible,
+.option-item:hover,
+.option-item:focus-visible {
+  outline: none;
+  background: var(--accent-tint);
+}
+
+.tool-menu-item + .tool-menu-item {
+  border-top: 1px solid var(--border-soft);
+}
+
+.option-item {
+  gap: 8px;
+  padding-left: 10px;
+  line-height: 1.25;
+}
+
+.option-item.is-active {
+  color: var(--accent-dark);
+}
+
+.option-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  color: var(--accent);
+}
+
+.option-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 26px);
+  gap: 6px;
+  padding: 6px 14px 10px;
+}
+
+.option-swatch {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  color: #fff;
+}
+
+.option-swatch svg {
+  filter: drop-shadow(0 0 1px #000);
+}
+
+.option-swatch:hover,
+.option-swatch.is-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- Toast (always top left, under the toolbar) ---------- */
+
+.toast-region {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  z-index: 30;
+  max-width: calc(100% - 32px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 8px 10px 8px 16px;
+  border: 1px solid var(--accent);
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  animation: toast-in 180ms ease-out;
+}
+
+.toast-icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.toast--warning {
+  border-color: #b98200;
+}
+
+.toast--warning .toast-icon {
+  color: #a06f00;
+}
+
+.toast-message {
+  font-size: 13.5px;
+}
+
+.toast-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  margin-left: 2px;
+}
+
+.toast-btn {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.toast-btn:hover {
+  background: var(--accent-tint-strong);
+}
+
+.toast-btn--primary {
+  color: #fff;
+  background: var(--accent);
+}
+
+.toast-btn--primary:hover {
+  background: var(--accent-dark);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Protect banner ---------- */
+
+.protect-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 5px 13px 5px 20px;
+  border-top: 1px solid var(--warning-border);
+  border-bottom: 1px solid var(--warning-border);
+  margin-top: -1px;
+  color: var(--text);
+  background: var(--warning-bg);
+}
+
+.protect-banner > svg {
+  flex: none;
+  color: var(--warning-text);
+}
+
+.protect-banner-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--warning-text);
+}
+
+.protect-banner-text {
+  font-size: 13.5px;
+}
+
+.protect-banner-stop {
+  flex: none;
+  height: 28px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid #8a8a8a;
+  border-radius: 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--surface);
+}
+
+.protect-banner-stop:hover {
+  background: var(--surface-alt);
+}
+
+/* ---------- Status bar ---------- */
+
+.statusbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  height: 24px;
+  padding: 0 16px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--accent);
+}
+
+.statusbar-spacer {
+  flex: 1;
+}
+
+.statusbar-live {
+  display: flex;
+  align-items: center;
+}
+
+.listening-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding: 0 9px;
+  border-radius: 9px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: #fff;
+}
+
+.listening-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d13438;
+  animation: listening-dot 1s ease-in-out infinite alternate;
+}
+
+@keyframes listening-dot {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+
+@keyframes listening-ring {
+  from {
+    box-shadow: 0 0 0 0 rgba(43, 87, 154, 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 7px rgba(43, 87, 154, 0);
+  }
+}
+
+/* ---------- Less motion for people who ask for it ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .listening-dot,
+  .tool-slot.is-listening .tool-btn {
+    animation: none;
+  }
+
+  .sortable-tool {
+    transition: none !important;
+  }
+}
