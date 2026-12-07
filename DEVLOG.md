@@ -48,6 +48,10 @@ Short running notes for the Phase 5 report: what was built, which tools helped, 
 - **Changed:** tools are now grouped inside every tab under the group names from Word's ribbon (Home: Font, Paragraph, Styles, Editing, Voice; Insert: Tables, Illustrations, Links, Symbols; and so on). The groups show in the tab menus, in All tools, and next to each search result ("Home · Font"). The earlier Home headings (Text, Paragraph, Tools) were the AI's own names; the team replaced them with the names people already know, which fits our finding that people look for a tool where they remember it.
 - The group of each tool is one field in the catalog and the order is one table in `src/tools/groups.ts`, so the three places can never disagree.
 
+### Teammate feedback on the running app
+- **Reported:** "Switching to Statistics does not allow to rename." Cause: Rename was shown only on the current layout's row, and the menu closes after a switch, so the teammate had to reopen the menu to find it. Fixed: every row in the layout menu now has its own Rename, so any layout can be renamed in place.
+- **Reported:** "the user cannot type 'protet', it is only clickable from the drop down." Not reproduced in the app: typing `protet` in the search box (by clicking it or with Ctrl + /) shows Protect Document with the corrected header, and Enter runs it. This is covered by the automated walk in Chrome and Firefox. The description matches the Figma prototype, where search is a click through hotspot.
+
 ## Where AI output conflicted with our research or design
 
 These are the places where the AI's first idea went against the user research or the Phase 4 design, and what was done instead.

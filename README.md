@@ -75,7 +75,7 @@ Each flow works from start to finish with real input, saved state and feedback. 
 
 1. Click the layout chip on the right (**English Homework**) and choose **Math Homework**. Both zones change, and a message offers **Switch back**.
 2. Click **Equation** and then **Insert**. A rendered equation appears in the document.
-3. Open the chip again, switch to **Statistics**, choose **Rename**, and type `Lab Report`. The chip and the menu update.
+3. Open the chip again and click **Rename** next to **Statistics** (every layout has its own Rename, so you do not have to switch to it first). Type `Lab Report` and press Enter. The menu updates, and so does the chip when that layout is the current one.
 4. Try an empty name or a name that is already taken. An error shows and nothing is saved.
 5. Choose **+ New layout for another task** to make your own (up to 5).
 

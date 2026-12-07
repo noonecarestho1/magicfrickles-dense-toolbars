@@ -1268,3 +1268,15 @@
     margin: 0 !important;
   }
 }
+
+/* A layout that is not current: its switch button, then its Rename button. */
+.layout-row-wrap {
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+}
+
+.layout-row-wrap .layout-row--button {
+  flex: 1;
+  min-width: 0;
+}

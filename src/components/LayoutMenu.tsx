@@ -13,11 +13,18 @@ type Props = {
 
 type Mode = "list" | "rename" | "create";
 
-/** Menu under the layout chip: switch, rename the current layout, or add a new one. */
+/** Menu under the layout chip: switch layouts, rename any of them, or add a new one. */
 export function LayoutMenu({ onClose }: Props) {
   const layouts = useToolbarStore((state) => state.layouts);
   const current = useCurrentLayout();
   const [mode, setMode] = useState<Mode>("list");
+  // Which layout is being renamed. Any layout can be renamed without switching to it first.
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+
+  function startRename(layoutId: string) {
+    setRenamingId(layoutId);
+    setMode("rename");
+  }
   const menuRef = useRef<HTMLDivElement>(null);
   const atLimit = layouts.length >= MAX_LAYOUTS;
 
@@ -65,7 +72,7 @@ export function LayoutMenu({ onClose }: Props) {
       <ul className="layout-list">
         {layouts.map((layout) => {
           const isCurrent = layout.id === current.id;
-          if (isCurrent && mode === "rename") {
+          if (layout.id === renamingId && mode === "rename") {
             return (
               <li key={layout.id}>
                 <NameField
@@ -91,7 +98,7 @@ export function LayoutMenu({ onClose }: Props) {
                   data-menu-row
                   className="layout-rename"
                   aria-label={`Rename ${layout.name}`}
-                  onClick={() => setMode("rename")}
+                  onClick={() => startRename(layout.id)}
                 >
                   <Pencil size={12} aria-hidden="true" />
                   Rename
@@ -100,7 +107,7 @@ export function LayoutMenu({ onClose }: Props) {
             );
           }
           return (
-            <li key={layout.id}>
+            <li key={layout.id} className="layout-row-wrap">
               <button
                 type="button"
                 data-menu-row
@@ -112,6 +119,16 @@ export function LayoutMenu({ onClose }: Props) {
                   {layoutInitial(layout.name)}
                 </span>
                 <span className="layout-row-name">{layout.name}</span>
+              </button>
+              <button
+                type="button"
+                data-menu-row
+                className="layout-rename"
+                aria-label={`Rename ${layout.name}`}
+                onClick={() => startRename(layout.id)}
+              >
+                <Pencil size={12} aria-hidden="true" />
+                Rename
               </button>
             </li>
           );
